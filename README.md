@@ -1,173 +1,107 @@
-# NOVA · AI Chat
+<div align="center">
 
-[![PWA](https://img.shields.io/badge/PWA-Ready-brightgreen)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-43853d.svg)](https://nodejs.org)
-[![MongoDB](https://img.shields.io/badge/MongoDB-47A248.svg)](https://mongodb.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+# ✦ NOVA · AI Character Chat
 
-NOVA is a modern, responsive **AI Character Chat** web application built as a Progressive Web App (PWA). It allows users to discover, create, and engage in immersive roleplay conversations with customizable AI characters powered by local LLMs (LM Studio) or cloud APIs.
+**Nền tảng trò chuyện & nhập vai nhân vật AI thế hệ mới — lấy cảm hứng từ Janitor AI.**  
+Tạo nhân vật của riêng bạn, xây dựng trí nhớ vĩnh viễn và đắm chìm vào những câu chuyện sống động ngay trên trình duyệt.
 
-## ✨ **Key Features**
+[![Live Demo](https://img.shields.io/badge/🌐_Dùng_thử_ngay-GitHub_Pages-E84855?style=for-the-badge)](https://vietanhnguyenkhac29-tech.github.io/Nova-AI-chat/)
+[![PWA Ready](https://img.shields.io/badge/PWA-Installable-E6B873?style=for-the-badge&logoColor=white)](https://vietanhnguyenkhac29-tech.github.io/Nova-AI-chat/)
+[![Version](https://img.shields.io/badge/Release-v3.0-0E1116?style=for-the-badge)](https://github.com/vietanhnguyenkhac29-tech/Nova-AI-chat)
 
-| Feature | Description |
-|---------|-------------|
-| **🎭 Character Discovery** | Browse popular/public characters by categories (Anime, Romance, Fantasy, Sci-Fi, Horror, etc.) with advanced filtering, search, and tag system. |
-| **🧠 Custom Character Creation** | Multi-step wizard to build detailed AI personas with personality traits, backstory, appearance, memory, first messages, writing style (roleplay/chat/story), and custom accent colors. |
-| **💬 Persistent Chats** | Save and manage unlimited chat histories. Regenerate responses, continue conversations, delete chats. |
-| **🔒 User Authentication** | Secure JWT-based auth with registration, login, profile management, and user-specific data isolation. |
-| **⚙️ AI Backend Flexibility** | Switch between **LM Studio (local)**, **Claude API**, **OpenAI API**. Proxy endpoint for seamless integration. Test connections, set max tokens. |
-| **📱 Fully Responsive PWA** | Installable app with offline service worker, push notifications ready, adaptive UI (desktop/mobile/tablet). |
-| **🎨 Modern UI/UX** | Dark/Light mode, compact view, NSFW filters, smooth animations, Sora + DM Sans fonts, custom themes per character. |
-| **🚀 Production-Ready** | Rate limiting, CORS, MongoDB schemas with validation, error handling, multer file uploads, helmet security. |
+### 👉 **[MỞ TRANG WEB TRỰC TIẾP: vietanhnguyenkhac29-tech.github.io/Nova-AI-chat](https://vietanhnguyenkhac29-tech.github.io/Nova-AI-chat/)**
 
-## 🏗️ **Tech Stack**
+</div>
 
+---
+
+## 🎭 Gặp gỡ dàn nhân vật nổi bật
+
+<div align="center">
+
+| Shenhe Wenne | Ellen Joe | Mifuyu Yukino | Kael | Aria Void | Lyra Thornwood |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <img src="client/assets/avatars/shenhe.jpg" width="130" alt="Shenhe Wenne" /> | <img src="client/assets/avatars/ellen.jpg" width="130" alt="Ellen Joe" /> | <img src="client/assets/avatars/mifuyu.jpg" width="130" alt="Mifuyu Yukino" /> | <img src="client/assets/avatars/kael.jpg" width="130" alt="Kael" /> | <img src="client/assets/avatars/aria.jpg" width="130" alt="Aria Void" /> | <img src="client/assets/avatars/lyra.jpg" width="130" alt="Lyra Thornwood" /> |
+| `Anime` · `Cold` | `Anime` · `Energetic` | `Romance` · `Teasing` | `Romance` · `18+` | `Sci-Fi` · `AI` | `Fantasy` · `Witch` |
+
+</div>
+
+---
+
+## ✨ Vì sao bạn sẽ yêu thích NOVA?
+
+- **🚀 Chat miễn phí ngay lập tức** — tích hợp sẵn **Nova Free Mode** để trải nghiệm roleplay ngay khi mở web, đồng thời hỗ trợ **Google Gemini (chuẩn cả khóa `AQ.` lẫn `AIza`)**, **OpenRouter `:free`**, **Groq**, **LM Studio / Ollama** và **Custom OpenAI Proxy** kiểu Janitor AI.
+- **🧠 Trí nhớ nhân vật vĩnh viễn** — thiết lập tiểu sử, thế giới, ngoại hình, sở thích và quy tắc ứng xử; mọi thông tin luôn được gửi kèm AI để nhân vật nhập vai nhất quán.
+- **💬 Phòng chat chia đôi màn hình (Split-Pane)** — vừa nhắn tin vừa xem hồ sơ nhân vật trực tiếp trên máy tính; hỗ trợ đầy đủ **sao chép, sửa, xóa, tạo lại, vuốt chọn phản hồi khác (`‹ 1/3 ›`), dừng sinh chữ** và **xuất lịch sử `.md`**.
+- **🎨 Trình tạo & chỉnh sửa nhân vật 3 bước** — tải ảnh chân dung tự động nén thông minh, gắn tag nhanh, chọn phong cách *Roleplay / Casual Chat / Story Mode*, bật/tắt làm mờ `18+`.
+- **👤 User Persona riêng & Cài đặt đầy đủ** — tùy biến hồ sơ của bạn để AI gọi đúng tên, chuyển **Tiếng Việt / English**, **Dark / Light Mode**, cỡ chữ, độ sáng tạo (`Temperature`), sao lưu/khôi phục `.json`.
+- **📱 Responsive & PWA** — mượt mà trên Desktop, Tablet và Mobile; có thể cài trực tiếp ra màn hình chính như ứng dụng thực thụ.
+
+---
+
+## 🎨 Ngôn ngữ thiết kế 3 màu CSS chủ đạo
+
+| Vai trò | Tên màu | Dark Mode | Light Mode |
+|---|---|---|---|
+| Nền chính | **Obsidian Charcoal** | `#0E1116` | `#F5F2EC` *(Alabaster)* |
+| Màu nhấn | **Crimson Ember** | `#E84855` | `#CF3241` |
+| Điểm nổi bật | **Champagne Gold** | `#E6B873` | `#A87624` |
+
+---
+
+## 📂 Cấu trúc thư mục gọn gàng
+
+Ứng dụng được xuất bản lên **GitHub Pages** tự động qua **GitHub Actions** từ thư mục `client/`, giúp mã nguồn luôn ngăn nắp mà **không cần đổ file ra thư mục gốc**:
+
+```text
+Nova-AI-chat/
+├── .github/workflows/pages.yml   # Tự động deploy client/ lên GitHub Pages
+├── client/                       # Frontend SPA + PWA (nguồn xuất bản Pages)
+│   ├── index.html
+│   ├── manifest.json
+│   ├── sw.js
+│   ├── .nojekyll
+│   ├── assets/
+│   │   ├── avatars/              # Ảnh chân dung nhân vật mặc định
+│   │   └── icons/                # Icon PWA (72px → 512px)
+│   ├── css/                      # tokens, layout, components, chat
+│   └── js/
+│       ├── main.js               # Điểm khởi chạy & điều hướng SPA
+│       ├── core/                 # state.js, api.js, pwa.js
+│       ├── data/                 # seed.js (nhân vật, provider, i18n)
+│       └── ui/                   # discover, chats, chatRoom, creator, settings, modal
+├── server/                       # Backend Express + AI Proxy (tùy chọn khi tự host)
+│   ├── index.js
+│   ├── config/                   # db, store (JSON fallback), cors, rateLimit
+│   ├── middleware/               # authenticate, errorHandler
+│   ├── models/                   # User, Character, Chat (Mongoose)
+│   └── routes/                   # auth, characters, chats, ai
+├── .env.example
+├── .gitignore
+└── package.json
 ```
-Frontend: Vanilla HTML/CSS/JS + PWA manifest/service worker
-Backend:  Node.js/Express + MongoDB/Mongoose + JWT
-AI:      LM Studio proxy (/v1/chat/completions) + OpenAI/Claude compatible
-Database: MongoDB (Users, Characters, Chats/Messages)
-Other:   Multer (avatar uploads), Nodemon, Morgan logging
-```
 
-## 📁 **Project Structure**
+---
 
-```
-Koke AI - phần mềm AI chat/
-├── Web/                 # Frontend (PWA entrypoint)
-│   ├── index.html       # SPA with Home/Chats/Settings pages
-│   ├── style.css        # Responsive CSS (dark theme default)
-│   └── app.js           # All logic, API calls, state management
-├── Server/              # Express API Backend
-│   ├── index.js         # Server entrypoint (port 3000)
-│   ├── models/          # Mongoose schemas (User, Character, Chat)
-│   ├── routes/          # REST API (auth, characters, chats, proxy)
-│   ├── config/          # db.js, cors.js, rateLimit.js
-│   └── middleware/      # JWT auth, error handler
-├── Mobile/              # PWA assets
-│   ├── manifest.json    # App metadata, icons, shortcuts
-│   ├── sw.js            # Service worker
-│   └── icons/           # 72x72 to 512x512 PNGs
-└── README.md            # This file!
-```
+## 🛠️ Chạy đầy đủ cả Frontend + Backend trên máy (tùy chọn)
 
-## 🚀 **Quick Start**
+Nếu bạn muốn sử dụng **Backend Proxy** (bảo vệ API key trên server, dùng thêm Anthropic Claude không lo CORS hoặc lưu dữ liệu MongoDB/JSON):
 
-### 1. **Prerequisites**
-- Node.js ≥18
-- MongoDB (local or Atlas)
-- LM Studio running with a model loaded (default: `http://172.16.0.2:1234`)
-
-### 2. **Backend Setup**
 ```bash
-cd Server
-copy .env.example .env          # Edit: MONGO_URI, JWT_SECRET, LM_STUDIO_URL
+git clone https://github.com/vietanhnguyenkhac29-tech/Nova-AI-chat.git
+cd Nova-AI-chat
 npm install
-npm run dev                     # http://localhost:3000
+cp .env.example .env      # Điền API key của bạn vào .env (không commit file này!)
+npm start                 # Mở http://localhost:3000
 ```
 
-### 3. **Frontend** (Static hosting)
-Serve `Web/` folder via any static server:
-```bash
-# Python 3
-cd Web
-python -m http.server 8080     # http://localhost:8080
-
-# Or open index.html directly in browser
-```
-
-**Important**: In `app.js`, set API base URL to `http://localhost:3000/api`
-
-### 4. **PWA Installation**
-- Visit in Chrome/Edge/Safari
-- Click \"Install\" → Works offline, adds to home screen
-
-## 🔌 **API Documentation**
-
-See [Server/README.MD](Server/README.MD) for complete endpoints, auth details, and proxy usage.
-
-**Base URL**: `http://localhost:3000/api`
-
-**Auth Header**: `Authorization: Bearer <jwt_token>`
-
-### Key Endpoints
-```
-POST  /api/auth/register     # {email, password, username}
-POST  /api/auth/login        # → JWT token
-GET   /api/characters        # User's characters
-POST  /api/characters        # Create character
-POST  /api/ai/chat           # AI completion proxy
-GET   /api/chats             # Chat history
-```
-
-## 🎮 **User Flow**
-
-1. **Register/Login** → Personalized dashboard
-2. **Discover** characters → Filter by tags/categories
-3. **Create** custom character (3-step form: Basic → Memory → Style)
-4. **Chat** → Real-time AI responses, persistent history
-5. **Settings** → Theme, NSFW filter, AI model config
-
-## 🛠️ **Customization**
-
-### Change AI Backend
-```js
-// app.js Settings
-model: \"lmstudio\" | \"openai\" | \"claude\"
-LM Studio URL: http://your-ip:1234
-API Key: sk-... (for cloud)
-```
-
-### Add New Categories/Tags
-Edit hardcoded arrays in `app.js`:
-```js
-const categories = [\"anime\", \"romance\", \"fantasy\", ...]
-```
-
-### Custom Domain (Production)
-1. Deploy backend to Render/Vercel
-2. Host frontend on Netlify/Vercel
-3. Update manifest.json theme_color, icons
-4. Add HTTPS + real push notifications
-
-## 📊 **Models & Characters Schema**
-
-**Character** (rich personality system):
-```js
-{
-  name, avatar, color, nsfw,
-  personality, background, world, appearance, likes,
-  rules, greeting, style: \"roleplay|chat|story\",
-  tags: [\"female\", \"anime\", \"tsundere\"],
-  likes: Number, userId, visibility: \"public|private\"
-}
-```
-
-**Injected to every AI prompt** for consistency.
-
-## 🤝 **Contributing**
-
-1. Fork → Clone → Create feature branch
-2. `npm install` in Server/
-3. Test locally
-4. Submit PR with description
-
-## 📄 **License**
-
-MIT License. See [LICENSE](LICENSE) (create if missing).
-
-## 🙌 **Acknowledgments**
-
-- **LM Studio** for local LLM inference
-- **MongoDB Atlas** for easy cloud DB
-- **Heroicons** for beautiful SVG icons
-- Fonts: [Sora](https://fonts.google.com/specimen/Sora) + [DM Sans](https://fonts.google.com/specimen/DM+Sans)
+> **🔒 Lưu ý bảo mật:** Khi dùng trực tiếp trên bản GitHub Pages, khóa API bạn nhập chỉ lưu cục bộ trong trình duyệt (`localStorage`). Tuyệt đối không đăng khóa API thật lên GitHub công khai.
 
 ---
 
-⭐ **Star this repo if you found it useful!**  
-**Made with ❤️ by Vanhleg** | [Twitter @vanhleg](https://twitter.com/vanhleg)
+<div align="center">
 
----
+**⭐ Nếu bạn thấy dự án hữu ích, hãy tặng 1 Star cho [Nova-AI-chat](https://github.com/vietanhnguyenkhac29-tech/Nova-AI-chat) nhé!**  
+*Thiết kế & phát triển bởi **Vanhleg** · [Trải nghiệm ngay tại GitHub Pages](https://vietanhnguyenkhac29-tech.github.io/Nova-AI-chat/)*
 
-**Ready to chat?** → `http://localhost:8080` 🚀
+</div>

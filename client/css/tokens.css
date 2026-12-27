@@ -1,0 +1,239 @@
+/* ═══════════════════════════════════════════════════
+   NOVA AI v3.0 — Design Tokens (3 Primary CSS Colors)
+   1. Obsidian Charcoal  (--c-obsidian: #0E1116)
+   2. Crimson Ember      (--c-crimson:  #E84855)
+   3. Champagne Gold     (--c-champagne:#E6B873)
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  /* 3 Core Brand Colors */
+  --c-obsidian: #0E1116;
+  --c-crimson: #E84855;
+  --c-champagne: #E6B873;
+
+  /* Derived Surface Scale (from Obsidian) */
+  --bg: #0E1116;
+  --bg-elev: #151921;
+  --bg-card: #1B212C;
+  --bg-soft: #232A38;
+  --bg-hover: #2C3546;
+  --bg-glass: rgba(14, 17, 22, 0.82);
+
+  /* Text Scale */
+  --text: #F2EFE9;
+  --text-2: #B0B6C2;
+  --text-3: #768092;
+
+  /* Hairlines & Borders */
+  --border: rgba(230, 184, 115, 0.10);
+  --border-strong: rgba(230, 184, 115, 0.22);
+  --border-subtle: rgba(242, 239, 233, 0.07);
+
+  /* Accent Aliases (Crimson Ember) */
+  --accent: var(--c-crimson);
+  --accent-hover: #F25C68;
+  --accent-soft: rgba(232, 72, 85, 0.14);
+  --accent-glow: rgba(232, 72, 85, 0.28);
+
+  /* Highlight Aliases (Champagne Gold) */
+  --gold: var(--c-champagne);
+  --gold-soft: rgba(230, 184, 115, 0.13);
+  --gold-glow: rgba(230, 184, 115, 0.26);
+
+  /* Semantic Mapped Strictly to 3-Color Harmony */
+  --danger: #E84855;
+  --danger-soft: rgba(232, 72, 85, 0.15);
+  --warn: #E6B873;
+  --warn-soft: rgba(230, 184, 115, 0.15);
+  --ok: #68C9A6;
+  --ok-soft: rgba(104, 201, 166, 0.14);
+
+  /* Typography */
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --msg-font-size: 14.5px;
+
+  /* Layout Metrics */
+  --sidebar-w: 248px;
+  --bottom-nav-h: 68px;
+  --chat-info-w: 320px;
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.58);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-fast: 160ms var(--ease-out);
+  --t-med: 260ms var(--ease-out);
+  --t-slow: 420ms var(--ease-out);
+}
+
+/* Light Mode — derived from the exact same 3 colors */
+[data-theme="light"] {
+  --c-obsidian: #F5F2EC;
+  --c-crimson: #CF3241;
+  --c-champagne: #A87624;
+
+  --bg: #F5F2EC;
+  --bg-elev: #FFFFFF;
+  --bg-card: #EFEAE1;
+  --bg-soft: #E5DFD3;
+  --bg-hover: #DBD3C4;
+  --bg-glass: rgba(245, 242, 236, 0.86);
+
+  --text: #16181D;
+  --text-2: #4B5260;
+  --text-3: #7A818E;
+
+  --border: rgba(22, 24, 29, 0.10);
+  --border-strong: rgba(22, 24, 29, 0.18);
+  --border-subtle: rgba(22, 24, 29, 0.06);
+
+  --accent-hover: #B82836;
+  --accent-soft: rgba(207, 50, 65, 0.10);
+  --accent-glow: rgba(207, 50, 65, 0.22);
+
+  --gold-soft: rgba(168, 118, 36, 0.12);
+  --gold-glow: rgba(168, 118, 36, 0.22);
+
+  --shadow-sm: 0 2px 8px rgba(22, 24, 29, 0.06);
+  --shadow-md: 0 10px 28px rgba(22, 24, 29, 0.10);
+  --shadow-lg: 0 20px 50px rgba(22, 24, 29, 0.16);
+}
+
+/* Font Size Preferences */
+[data-font-size="sm"] { --msg-font-size: 13.5px; }
+[data-font-size="md"] { --msg-font-size: 14.5px; }
+[data-font-size="lg"] { --msg-font-size: 16px; }
+
+/* ── Modern Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+}
+[data-theme="light"] html {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  height: 100dvh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input, textarea, select {
+  background: none;
+  border: none;
+  outline: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Subtle Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-hover);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
+}
+
+/* Motion Safety */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared Keyframes */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulseBreath {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.38); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
