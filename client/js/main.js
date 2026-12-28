@@ -95,6 +95,7 @@ function refreshAll() {
     paintRecentStrip({ onOpenChat: handleOpenChat, onOpenCreator: handleOpenCreator });
     paintBotGrid({
       onStartBotChat: handleStartBotChat,
+      onOpenChat: handleOpenChat,
       onOpenCreator: handleOpenCreator,
       onChatsChanged: updateChatBadges,
     });

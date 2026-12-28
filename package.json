@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "check": "node --check server/index.js && node --check server/routes/ai.js && node --check server/routes/auth.js && node --check server/routes/characters.js && node --check server/routes/chats.js"
+    "check": "for f in $(find server -type f -name '*.js' | sort); do node --check \"$f\" || exit 1; done && for f in $(find client/js -type f -name '*.js' | sort); do node --input-type=module --check < \"$f\" || exit 1; done",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

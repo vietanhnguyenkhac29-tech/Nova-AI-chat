@@ -86,32 +86,32 @@ export function renderDiscover({ onOpenChat, onStartBotChat, onOpenCreator, onGo
   searchInput?.addEventListener('input', (e) => {
     store.searchQuery = e.target.value;
     clearBtn?.classList.toggle('hidden', !store.searchQuery);
-    paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
+    paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
   });
 
   clearBtn?.addEventListener('click', () => {
     store.searchQuery = '';
     if (searchInput) searchInput.value = '';
     clearBtn.classList.add('hidden');
-    paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
+    paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
     searchInput?.focus();
   });
 
   sortSelect?.addEventListener('change', (e) => {
     store.sortBy = e.target.value;
-    paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
+    paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
   });
 
   page.querySelectorAll('#discover-chips .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       store.filter = chip.dataset.filter;
       page.querySelectorAll('#discover-chips .chip').forEach((c) => c.classList.toggle('active', c === chip));
-      paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
+      paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
     });
   });
 
   paintRecentStrip({ onOpenChat, onOpenCreator });
-  paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
+  paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
 }
 
 export function paintRecentStrip({ onOpenChat, onOpenCreator }) {
@@ -152,7 +152,7 @@ export function paintRecentStrip({ onOpenChat, onOpenCreator }) {
   });
 }
 
-export function paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged }) {
+export function paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged }) {
   const grid = document.getElementById('discover-grid');
   const countEl = document.getElementById('discover-count');
   if (!grid) return;
@@ -261,7 +261,7 @@ export function paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged }) 
         store.favorites.push(botId);
       }
       saveState();
-      paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
+      paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
     });
 
     card.querySelector('[data-act="edit"]')?.addEventListener('click', (e) => {
@@ -281,9 +281,11 @@ export function paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged }) 
           store.chats = store.chats.filter((c) => c.botId !== botId);
           store.favorites = store.favorites.filter((id) => id !== botId);
           saveState();
-          paintBotGrid({ onStartBotChat, onOpenCreator, onChatsChanged });
-          paintRecentStrip({ onOpenChat: (id) => onStartBotChat(id), onOpenCreator });
-          onChatsChanged();
+          paintBotGrid({ onStartBotChat, onOpenChat, onOpenCreator, onChatsChanged });
+          if (typeof onOpenChat === 'function') {
+            paintRecentStrip({ onOpenChat, onOpenCreator });
+          }
+          if (typeof onChatsChanged === 'function') onChatsChanged();
           showToast(lang === 'en' ? `${bot.name} deleted` : `Đã xóa ${bot.name}`, 'ok');
         },
       });

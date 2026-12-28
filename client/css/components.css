@@ -710,7 +710,15 @@
   margin-bottom: 3px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chat-row-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .msg-count-pill {
@@ -720,6 +728,32 @@
   background: var(--gold-soft);
   padding: 1.5px 7px;
   border-radius: var(--r-pill);
+}
+
+.chat-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2.5px 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-soft);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.chat-mini-badge.mood {
+  font-size: 11px;
+  padding: 2px 5px;
+  background: var(--gold-soft);
+  border-color: var(--border);
+}
+.chat-mini-badge.stage {
+  background: var(--accent-soft);
+  border-color: rgba(232, 72, 85, 0.22);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .chat-row-preview {
@@ -1265,6 +1299,13 @@
 }
 .toast.error { border-left-color: var(--accent); }
 .toast.ok { border-left-color: var(--ok); }
+.toast.gold {
+  border-color: rgba(230, 184, 115, 0.55);
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(135deg, var(--bg-card), rgba(230, 184, 115, 0.16));
+  color: var(--gold);
+  box-shadow: 0 14px 36px var(--gold-glow), var(--shadow-lg);
+}
 
 /* ── Responsive Component Tweaks ── */
 @media (max-width: 820px) {

@@ -11,10 +11,28 @@ import {
   getStorageUsage, getActivePersona, setActivePersona,
   upsertPersona, deletePersona,
 } from '../core/state.js';
-import { testAIConnection, getActiveEngineLabel } from '../core/api.js';
+import {
+  testAIConnection,
+  getActiveEngineLabel,
+  ROLEPLAY_PRESETS as API_ROLEPLAY_PRESETS,
+  RESPONSE_LENGTHS as API_RESPONSE_LENGTHS,
+} from '../core/api.js';
+import { PRONOUN_PRESETS } from '../core/vietnameseNlp.js';
 import { escapeHtml, showConfirm, showToast } from './modal.js';
 
 const TAB_IDS = ['persona', 'ai', 'memory', 'appearance', 'data'];
+
+const ROLEPLAY_PRESETS = Object.values(API_ROLEPLAY_PRESETS || {}).map((p) => ({
+  id: p.id,
+  labelVi: p.labelVi,
+  labelEn: p.labelEn,
+  temp: Number(p.temperature),
+  topP: Number(p.topP),
+  frequencyPenalty: Number(p.frequencyPenalty ?? 0.35),
+  presencePenalty: Number(p.presencePenalty ?? 0.25),
+}));
+
+const RESPONSE_LENGTHS = Object.values(API_RESPONSE_LENGTHS || {});
 
 const PERSONA_SWATCHES = [
   { hex: '#E84855', labelVi: 'Crimson', labelEn: 'Crimson' },
@@ -48,13 +66,6 @@ const FREE_KEY_LINKS = [
   },
 ];
 
-const ROLEPLAY_PRESETS = [
-  { id: 'balanced', labelVi: 'Cân bằng', labelEn: 'Balanced', temp: 0.85, topP: 0.90 },
-  { id: 'creative', labelVi: 'Sáng tạo', labelEn: 'Creative', temp: 1.15, topP: 0.95 },
-  { id: 'precise', labelVi: 'Chuẩn xác', labelEn: 'Precise', temp: 0.45, topP: 0.75 },
-  { id: 'dramatic', labelVi: 'Kịch tính', labelEn: 'Dramatic', temp: 1.00, topP: 0.92 },
-];
-
 const NOVA_DEPTHS = [
   { id: 'concise', labelVi: 'Ngắn gọn', labelEn: 'Concise', descVi: 'Nhịp nhanh, đối thoại tự nhiên', descEn: 'Snappy, natural dialogue' },
   { id: 'rich', labelVi: 'Giàu cảm xúc', labelEn: 'Rich', descVi: 'Cân bằng hành động & nội tâm', descEn: 'Balanced action & emotion' },
@@ -62,13 +73,6 @@ const NOVA_DEPTHS = [
 ];
 
 const AUTO_SUM_STEPS = [6, 12, 18, 24, 0];
-
-const RESPONSE_LENGTHS = [
-  { id: 'short', labelVi: 'Ngắn (1–2 đoạn)', labelEn: 'Short (1–2 paragraphs)' },
-  { id: 'medium', labelVi: 'Vừa (2–4 đoạn)', labelEn: 'Medium (2–4 paragraphs)' },
-  { id: 'long', labelVi: 'Dài (4–6 đoạn)', labelEn: 'Long (4–6 paragraphs)' },
-  { id: 'detailed', labelVi: 'Chi tiết (Rich RP)', labelEn: 'Detailed (Rich RP)' },
-];
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
@@ -257,6 +261,11 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
   const engineInfo = getActiveEngineLabel();
   const tempVal = Number(store.ai.temperature ?? 0.85);
   const topPVal = Number(store.ai.topP ?? 0.90);
+  const freqPenaltyVal = Math.max(0, Math.min(2, Number(store.ai.frequencyPenalty ?? 0.35)));
+  const presPenaltyVal = Math.max(0, Math.min(2, Number(store.ai.presencePenalty ?? 0.25)));
+  const defaultPronoun = PRONOUN_PRESETS.some((p) => p.key === store.settings.defaultPronoun)
+    ? store.settings.defaultPronoun
+    : 'auto';
   const activePreset = ROLEPLAY_PRESETS.some((p) => p.id === store.ai.roleplayPreset)
     ? store.ai.roleplayPreset
     : detectRoleplayPreset(tempVal, topPVal);
@@ -486,6 +495,28 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
 
           <div class="field-grid-2">
             <div class="setting-row stack">
+              <div class="setting-label">${lang === 'en' ? 'Frequency Penalty (Anti-repeat)' : 'Chống lặp từ (Frequency Penalty)'}</div>
+              <div class="range-row">
+                <input id="st-freqpen" type="range" min="0" max="1.5" step="0.05" value="${freqPenaltyVal}" />
+                <span class="range-val" id="st-freqpen-val">${freqPenaltyVal.toFixed(2)}</span>
+              </div>
+              <div class="range-scale-labels"><span>0.0</span><span>0.75</span><span>1.5</span></div>
+            </div>
+            <div class="setting-row stack">
+              <div class="setting-label">${lang === 'en' ? 'Presence Penalty (Fresh topics)' : 'Đa dạng ý mới (Presence Penalty)'}</div>
+              <div class="range-row">
+                <input id="st-prespen" type="range" min="0" max="1.5" step="0.05" value="${presPenaltyVal}" />
+                <span class="range-val" id="st-prespen-val">${presPenaltyVal.toFixed(2)}</span>
+              </div>
+              <div class="range-scale-labels"><span>0.0</span><span>0.75</span><span>1.5</span></div>
+            </div>
+          </div>
+          <div class="setting-desc" style="margin-top:-6px">${lang === 'en'
+            ? 'Helps OpenAI-compatible providers (OpenRouter, Groq, Ollama, LM Studio) avoid repeating phrases.'
+            : 'Giúp AI (OpenRouter, Groq, Ollama, LM Studio) hạn chế lặp câu và giữ hội thoại tự nhiên hơn.'}</div>
+
+          <div class="field-grid-2">
+            <div class="setting-row stack">
               <label class="setting-label" for="st-tokens">${lang === 'en' ? 'Max Tokens' : 'Giới hạn Token'}</label>
               <select id="st-tokens" class="field-select">
                 ${[300, 500, 700, 1000, 1500, 2048].map((n) => `
@@ -588,6 +619,18 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
             <div class="setting-desc">${lang === 'en'
               ? 'Scales how quickly character mood and relationship affinity react to your words in Nova Free Mode.'
               : 'Điều chỉnh tốc độ thay đổi tâm trạng và độ thân thiết của nhân vật theo lời nói của bạn.'}</div>
+          </div>
+
+          <div class="setting-row stack">
+            <label class="setting-label" for="st-defpronoun">${lang === 'en' ? 'Default Addressing (New Chats)' : 'Xưng hô mặc định (đoạn chat mới)'}</label>
+            <select id="st-defpronoun" class="field-select">
+              ${PRONOUN_PRESETS.map((p) => `
+                <option value="${escapeHtml(p.key)}" ${defaultPronoun === p.key ? 'selected' : ''}>${escapeHtml(p.label)}</option>
+              `).join('')}
+            </select>
+            <div class="setting-desc">${lang === 'en'
+              ? 'Applied to new conversations; you can always switch per chat inside the Memory tab or with /pronoun.'
+              : 'Áp dụng cho các cuộc trò chuyện mới. Bạn vẫn có thể đổi riêng từng chat trong mục Trí nhớ hoặc gõ /pronoun.'}</div>
           </div>
         </section>
       </div>
@@ -701,6 +744,30 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
               <div class="setting-desc">${lang === 'en' ? 'Scroll to the latest reply automatically' : 'Tự cuộn xuống tin nhắn mới nhất khi AI trả lời'}</div>
             </div>
             <label class="toggle"><input type="checkbox" id="st-autoscroll" ${store.settings.autoScroll !== false ? 'checked' : ''} /><span class="toggle-track"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">${lang === 'en' ? 'Smooth Typewriter Reveal' : 'Hiệu ứng gõ chữ mượt (Typewriter)'}</div>
+              <div class="setting-desc">${lang === 'en' ? 'Reveal new replies smoothly word-by-word (tap bubble to skip)' : 'Hiện phản hồi mới mượt mà từng nhịp chữ (bấm vào bong bóng để bỏ qua)'}</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="st-typewriter" ${store.settings.typewriter !== false ? 'checked' : ''} /><span class="toggle-track"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">${lang === 'en' ? 'Smart Reply Suggestions' : 'Gợi ý trả lời nhanh (Smart Replies)'}</div>
+              <div class="setting-desc">${lang === 'en' ? 'Show 3 contextual Vietnamese quick replies above the composer' : 'Hiện 3 gợi ý trả lời tiếng Việt theo ngữ cảnh ngay trên ô nhập tin'}</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="st-smartreplies" ${store.settings.smartReplies !== false ? 'checked' : ''} /><span class="toggle-track"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">${lang === 'en' ? 'TTS: Read Spoken Dialogue Only' : 'Đọc giọng Việt lọc hành động *...* (TTS)'}</div>
+              <div class="setting-desc">${lang === 'en' ? 'Skip *action* narration and [OOC] tags when reading aloud' : 'Tự động bỏ qua phần mô tả *hành động* và [OOC] khi đọc thành tiếng'}</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="st-tts-strip" ${store.settings.ttsAutoStripActions !== false ? 'checked' : ''} /><span class="toggle-track"></span></label>
           </div>
 
           <div class="setting-row">
@@ -981,6 +1048,8 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
 
   const tempRange = page.querySelector('#st-temp');
   const topPRange = page.querySelector('#st-topp');
+  const freqRange = page.querySelector('#st-freqpen');
+  const presRange = page.querySelector('#st-prespen');
 
   page.querySelectorAll('#st-rp-presets [data-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -989,12 +1058,20 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
       store.ai.roleplayPreset = preset.id;
       store.ai.temperature = preset.temp;
       store.ai.topP = preset.topP;
+      store.ai.frequencyPenalty = preset.frequencyPenalty;
+      store.ai.presencePenalty = preset.presencePenalty;
       if (tempRange) tempRange.value = String(preset.temp);
       if (topPRange) topPRange.value = String(preset.topP);
+      if (freqRange) freqRange.value = String(preset.frequencyPenalty);
+      if (presRange) presRange.value = String(preset.presencePenalty);
       const tValEl = page.querySelector('#st-temp-val');
       const pValEl = page.querySelector('#st-topp-val');
+      const fValEl = page.querySelector('#st-freqpen-val');
+      const prValEl = page.querySelector('#st-prespen-val');
       if (tValEl) tValEl.textContent = preset.temp.toFixed(2);
       if (pValEl) pValEl.textContent = preset.topP.toFixed(2);
+      if (fValEl) fValEl.textContent = preset.frequencyPenalty.toFixed(2);
+      if (prValEl) prValEl.textContent = preset.presencePenalty.toFixed(2);
       page.querySelectorAll('#st-rp-presets [data-preset]').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
@@ -1017,6 +1094,22 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
     const out = page.querySelector('#st-topp-val');
     if (out) out.textContent = val.toFixed(2);
     syncPresetHighlights();
+    saveState();
+  });
+
+  freqRange?.addEventListener('input', () => {
+    const val = Number(freqRange.value);
+    store.ai.frequencyPenalty = val;
+    const out = page.querySelector('#st-freqpen-val');
+    if (out) out.textContent = val.toFixed(2);
+    saveState();
+  });
+
+  presRange?.addEventListener('input', () => {
+    const val = Number(presRange.value);
+    store.ai.presencePenalty = val;
+    const out = page.querySelector('#st-prespen-val');
+    if (out) out.textContent = val.toFixed(2);
     saveState();
   });
 
@@ -1100,6 +1193,11 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
     saveState();
   });
 
+  page.querySelector('#st-defpronoun')?.addEventListener('change', (e) => {
+    store.settings.defaultPronoun = e.target.value || 'auto';
+    saveState();
+  });
+
   // ── TAB 4: Appearance (CRITICAL: in-place Dark/Light update!) ──
   page.querySelector('#st-dark')?.addEventListener('change', (e) => {
     const isDark = e.target.checked;
@@ -1136,6 +1234,21 @@ export function renderSettings({ focusSection = null, onDataChanged } = {}) {
 
   page.querySelector('#st-autoscroll')?.addEventListener('change', (e) => {
     store.settings.autoScroll = e.target.checked;
+    saveState();
+  });
+
+  page.querySelector('#st-typewriter')?.addEventListener('change', (e) => {
+    store.settings.typewriter = e.target.checked;
+    saveState();
+  });
+
+  page.querySelector('#st-smartreplies')?.addEventListener('change', (e) => {
+    store.settings.smartReplies = e.target.checked;
+    saveState();
+  });
+
+  page.querySelector('#st-tts-strip')?.addEventListener('change', (e) => {
+    store.settings.ttsAutoStripActions = e.target.checked;
     saveState();
   });
 

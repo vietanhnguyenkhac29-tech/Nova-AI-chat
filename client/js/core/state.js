@@ -35,6 +35,10 @@ const DEFAULT_STATE = {
     reduceMotion: false,
     autoScroll: true,
     chatMemoryAuto: true,
+    typewriter: true,
+    smartReplies: true,
+    ttsAutoStripActions: true,
+    defaultPronoun: 'auto',
   },
   personas: [DEFAULT_PERSONA],
   activePersonaId: DEFAULT_PERSONA.id,
@@ -50,6 +54,8 @@ const DEFAULT_STATE = {
     baseUrl: 'http://127.0.0.1:1234',
     temperature: 0.85,
     topP: 0.9,
+    frequencyPenalty: 0.35,
+    presencePenalty: 0.25,
     maxTokens: 700,
     contextDepth: 30,
     roleplayPreset: 'balanced',
@@ -271,6 +277,13 @@ export function ensureChatMemory(chat) {
   return chat.memory;
 }
 
+let saveErrorHandler = null;
+let lastSaveErrorAt = 0;
+
+export function setSaveErrorHandler(fn) {
+  saveErrorHandler = typeof fn === 'function' ? fn : null;
+}
+
 export function saveState() {
   try {
     const active = getActivePersona();
@@ -291,6 +304,27 @@ export function saveState() {
     return true;
   } catch (err) {
     console.warn('[NOVA] Failed to persist state:', err.message);
+    const now = Date.now();
+    if (now - lastSaveErrorAt > 4000) {
+      lastSaveErrorAt = now;
+      const isQuota = err?.name === 'QuotaExceededError' || /quota/i.test(String(err?.message || ''));
+      const lang = store.settings?.language === 'en' ? 'en' : 'vi';
+      const message = isQuota
+        ? (lang === 'en'
+          ? 'Browser storage is full! Export backup (.json) and delete old chats.'
+          : 'Bộ nhớ trình duyệt đã đầy! Hãy xuất sao lưu (.json) và xóa bớt chat cũ.')
+        : (lang === 'en'
+          ? 'Could not save data locally.'
+          : 'Không thể lưu dữ liệu vào trình duyệt.');
+      if (saveErrorHandler) {
+        try { saveErrorHandler({ message, isQuota, error: err }); } catch { /* ignore */ }
+      }
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+        try {
+          window.dispatchEvent(new CustomEvent('nova:storage-error', { detail: { message, isQuota } }));
+        } catch { /* ignore */ }
+      }
+    }
     return false;
   }
 }
@@ -352,6 +386,11 @@ export function applyThemeSettings() {
   root.setAttribute('data-bubble-style', store.settings.bubbleStyle === 'novel' ? 'novel' : 'modern');
   root.setAttribute('data-reduce-motion', store.settings.reduceMotion ? 'true' : 'false');
   root.setAttribute('lang', store.settings.language || 'vi');
+
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', store.settings.darkMode ? '#0E1116' : '#F5F2EC');
+  }
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
@@ -431,7 +470,7 @@ export function exportBackupJson() {
     memory: normalizeMemory(chat.memory, getBot(chat.botId)),
   }));
   const payload = {
-    version: '3.2.0',
+    version: '3.3.0',
     exportedAt: new Date().toISOString(),
     favorites: store.favorites,
     settings: store.settings,
@@ -473,10 +512,18 @@ export function importBackupJson(jsonText) {
   if (parsed.settings && typeof parsed.settings === 'object') {
     store.settings = { ...DEFAULT_STATE.settings, ...store.settings, ...parsed.settings };
     store.settings.bubbleStyle = store.settings.bubbleStyle === 'novel' ? 'novel' : 'modern';
+    if (typeof store.settings.typewriter !== 'boolean') store.settings.typewriter = true;
+    if (typeof store.settings.smartReplies !== 'boolean') store.settings.smartReplies = true;
+    if (typeof store.settings.ttsAutoStripActions !== 'boolean') store.settings.ttsAutoStripActions = true;
+    if (typeof store.settings.defaultPronoun !== 'string' || !store.settings.defaultPronoun) {
+      store.settings.defaultPronoun = 'auto';
+    }
   }
   if (parsed.ai && typeof parsed.ai === 'object') {
     const currentKey = store.ai.apiKey || '';
     store.ai = { ...DEFAULT_STATE.ai, ...store.ai, ...parsed.ai };
+    if (!Number.isFinite(Number(store.ai.frequencyPenalty))) store.ai.frequencyPenalty = DEFAULT_STATE.ai.frequencyPenalty;
+    if (!Number.isFinite(Number(store.ai.presencePenalty))) store.ai.presencePenalty = DEFAULT_STATE.ai.presencePenalty;
     if (!parsed.ai.apiKey && currentKey) store.ai.apiKey = currentKey;
   }
   saveState();

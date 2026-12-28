@@ -15,25 +15,98 @@ export function escapeHtml(str) {
 
 /**
  * Safely format roleplay messages:
- * - Escapes HTML first (100% XSS-safe)
+ * - Escapes HTML FIRST (100% XSS-safe)
+ * - `code` -> <code> (protected from downstream markdown formatting)
+ * - > blockquote lines -> <blockquote class="rp-quote">
+ * - ~~strike~~ -> <del>
+ * - ***bold italic*** -> <strong><em class="rp-action">
  * - **bold** -> <strong>
- * - *action narration* -> <em class="rp-action">
- * - `code` -> <code>
- * - newline -> <br>
+ * - multiline *action* -> <em class="rp-action">
+ * - ((OOC)) / [OOC: ...] / (OOC: ...) -> <span class="rp-ooc">
+ * - "spoken dialogue" -> <span class="rp-dialogue">
+ * - clean \n -> <br> without extra breaks around blockquotes
  */
 export function formatRoleplayText(raw) {
-  let safe = escapeHtml(raw);
-  safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-  safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  safe = safe.replace(/\*([^*\n]+)\*/g, '<em class="rp-action">*$1*</em>');
-  safe = safe.replace(/\n/g, '<br>');
-  return safe;
+  const safe = escapeHtml(raw);
+  const codeTokens = [];
+  let text = safe.replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codeTokens.length;
+    codeTokens.push(`<code>${code}</code>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+
+  // Protect OOC tags first so quotes/asterisks inside OOC stay quiet
+  const oocTokens = [];
+  text = text.replace(/\(\(([^)\n]+)\)\)|\[(OOC[^\]]*)\]|\((OOC[^)]*)\)/gi, (match) => {
+    const idx = oocTokens.length;
+    oocTokens.push(`<span class="rp-ooc">${match}</span>`);
+    return `\u0000OOC${idx}\u0000`;
+  });
+
+  // Line-based blockquote handling (note: escapeHtml encodes > as &gt;)
+  const lines = text.split('\n');
+  const blocks = [];
+  let quoteBuf = [];
+  const flushQuote = () => {
+    if (!quoteBuf.length) return;
+    blocks.push(`<blockquote class="rp-quote">${quoteBuf.join('<br>')}</blockquote>`);
+    quoteBuf = [];
+  };
+  for (const line of lines) {
+    const qMatch = line.match(/^\s*&gt;\s?(.*)$/);
+    if (qMatch) {
+      quoteBuf.push(qMatch[1]);
+    } else {
+      flushQuote();
+      blocks.push(line);
+    }
+  }
+  flushQuote();
+
+  // Join non-blockquote lines with <br>; avoid ugly extra <br> around <blockquote>
+  let html = '';
+  for (let i = 0; i < blocks.length; i += 1) {
+    const cur = blocks[i];
+    const isQ = cur.startsWith('<blockquote class="rp-quote">');
+    if (i > 0) {
+      const prevIsQ = blocks[i - 1].startsWith('<blockquote class="rp-quote">');
+      if (!isQ && !prevIsQ) html += '<br>';
+    }
+    html += cur;
+  }
+
+  // Inline markdown (tokenize *** so ** and * never double-wrap it)
+  const biTokens = [];
+  html = html.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
+  html = html.replace(/\*\*\*([\s\S]+?)\*\*\*/g, (_, inner) => {
+    const idx = biTokens.length;
+    biTokens.push(`<strong><em class="rp-action">${inner}</em></strong>`);
+    return `\u0000BI${idx}\u0000`;
+  });
+  html = html.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+  // Multiline *action* (stops at blank line gap so a stray * never swallows whole chat)
+  html = html.replace(/\*([^*\n](?:[^*]|(?:\n(?!\n)))*?)\*/g, '<em class="rp-action">*$1*</em>');
+
+  // Spoken dialogue tint using escaped &quot; so HTML attribute quotes are NEVER touched
+  html = html.replace(/&quot;([^&\n]{1,360}|(?:(?!&quot;)[\s\S]){1,360})&quot;/g, (full, inner) => {
+    const trimmed = inner.trim();
+    if (!trimmed) return full;
+    return `<span class="rp-dialogue">&quot;${inner}&quot;</span>`;
+  });
+
+  // Restore protected tokens
+  html = html.replace(/\u0000BI(\d+)\u0000/g, (_, idx) => biTokens[Number(idx)] || '');
+  html = html.replace(/\u0000OOC(\d+)\u0000/g, (_, idx) => oocTokens[Number(idx)] || '');
+  html = html.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || '');
+  return html;
 }
 
 export function stripMarkdownPreview(raw, maxLen = 72) {
   const plain = String(raw || '')
     .replace(/\*+/g, '')
     .replace(/`+/g, '')
+    .replace(/~~+/g, '')
+    .replace(/^\s*>\s?/gm, '')
     .replace(/\s+/g, ' ')
     .trim();
   return plain.length > maxLen ? `${plain.slice(0, maxLen)}…` : plain;

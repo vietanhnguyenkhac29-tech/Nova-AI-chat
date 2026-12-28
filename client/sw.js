@@ -1,5 +1,5 @@
-/* NOVA AI v3.2 — Service Worker (GitHub Pages subpath safe) */
-const CACHE_NAME = 'nova-v3.2.0';
+/* NOVA AI v3.3 — Service Worker (GitHub Pages subpath safe) */
+const CACHE_NAME = 'nova-v3.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -9,15 +9,18 @@ const STATIC_ASSETS = [
   './css/components.css',
   './css/chat.css',
   './js/main.js',
+  './js/core/vietnameseNlp.js',
   './js/core/state.js',
   './js/core/memoryEngine.js',
   './js/core/novaFreeEngine.js',
   './js/core/api.js',
   './js/core/pwa.js',
   './js/data/seed.js',
+  './js/data/novaDialogueBanks.js',
   './js/ui/modal.js',
   './js/ui/discover.js',
   './js/ui/chats.js',
+  './js/ui/chatExtras.js',
   './js/ui/chatRoom.js',
   './js/ui/creator.js',
   './js/ui/settings.js',

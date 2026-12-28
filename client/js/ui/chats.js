@@ -2,7 +2,8 @@
    NOVA AI v3.0 — My Chats History Page
    ═══════════════════════════════════════════════════ */
 
-import { store, saveState, getBot, t } from '../core/state.js';
+import { store, saveState, getBot, ensureChatMemory, t } from '../core/state.js';
+import { MOOD_META, getRelationshipStage } from '../core/memoryEngine.js';
 import { escapeHtml, stripMarkdownPreview, showConfirm, showToast } from './modal.js';
 
 let chatFilterQuery = '';
@@ -109,6 +110,11 @@ function paintList({ onOpenChat, onGoHome, onChatsChanged }) {
 
   list.innerHTML = sorted.map((chat) => {
     const bot = getBot(chat.botId);
+    const memory = ensureChatMemory(chat);
+    const moodMeta = MOOD_META?.[memory.mood] || MOOD_META?.calm || { emoji: '😌', labelVi: 'Bình tĩnh', labelEn: 'Calm' };
+    const moodLabel = lang === 'en' ? (moodMeta.labelEn || moodMeta.labelVi) : (moodMeta.labelVi || moodMeta.labelEn);
+    const affinity = Math.max(0, Math.min(100, Math.round(Number(memory.affinity) || 0)));
+    const stage = getRelationshipStage?.(affinity, lang) || { label: lang === 'en' ? 'Acquaintance' : 'Quen biết' };
     const last = chat.messages[chat.messages.length - 1];
     const preview = last ? stripMarkdownPreview(last.text, 80) : (lang === 'en' ? 'Start chatting…' : 'Bắt đầu trò chuyện…');
     const ava = bot.avatar
@@ -120,8 +126,10 @@ function paintList({ onOpenChat, onGoHome, onChatsChanged }) {
         <div class="chat-row-ava">${ava}</div>
         <div class="chat-row-body">
           <div class="chat-row-name">
-            <span>${escapeHtml(bot.name)}</span>
+            <span class="chat-row-title">${escapeHtml(bot.name)}</span>
             <span class="msg-count-pill">${chat.messages.length}</span>
+            <span class="chat-mini-badge mood" title="${escapeHtml(`${lang === 'en' ? 'Mood' : 'Tâm trạng'}: ${moodLabel}`)}">${escapeHtml(moodMeta.emoji || '😌')}</span>
+            <span class="chat-mini-badge stage" title="${escapeHtml(lang === 'en' ? 'Relationship affinity' : 'Độ thân thiết')}">${escapeHtml(stage.label)} · ${affinity}</span>
           </div>
           <div class="chat-row-preview">${escapeHtml(preview)}</div>
         </div>
